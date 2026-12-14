@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ titulo }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+</head>
+<body class="bg-light">
+<main class="container py-4">
+    <h1 class="mb-3">{{ titulo }}</h1>
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ categoria }}">{{ mensaje }}</div>
+    {% endfor %}
+    <div class="card card-body mb-4">
+        <h2 class="h5">{{ 'Editar registro' if edicion else 'Nuevo registro' }}</h2>
+        <form method="post" enctype="multipart/form-data" action="{{ url_for('editar', id=edicion.id) if edicion else url_for('crear') }}">
+            <label class="form-label" for="nombre">Nombre</label>
+            <input class="form-control mb-2" id="nombre" name="nombre" value="{{ edicion.nombre if edicion else '' }}" required>
+            <label class="form-label" for="precio">Precio (Bs.)</label>
+            <input class="form-control mb-2" type="number" min="0" step="0.01" id="precio" name="precio" value="{{ edicion.precio if edicion else '' }}" required>
+            <label class="form-label" for="imagen">Imagen (jpg, jpeg, png, webp)</label>
+            <input class="form-control mb-2" type="file" id="imagen" name="imagen" accept=".jpg,.jpeg,.png,.webp">
+            <p class="form-text">Opcional. Máximo de la petición: 5 MiB. Al editar, dejar vacío conserva el archivo anterior.</p>
+            {% if edicion and edicion.imagen %}
+                <label class="form-check mb-2"><input class="form-check-input" type="checkbox" name="quitar" value="1"> Quitar archivo actual (si no se selecciona uno nuevo)</label>
+            {% endif %}
+            <button class="btn btn-primary">{{ 'Guardar cambios' if edicion else 'Registrar' }}</button>
+            {% if edicion %}<a class="btn btn-secondary" href="{{ url_for('inicio') }}">Cancelar</a>{% endif %}
+        </form>
+    </div>
+    <div class="table-responsive">
+    <table class="table table-bordered table-striped bg-white align-middle">
+        <thead><tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Imagen</th><th>Acciones</th></tr></thead>
+        <tbody>
+        {% for r in registros %}
+        <tr><td>{{ r.id }}</td><td>{{ r.nombre }}</td>
+            <td>{{ '%.2f'|format(r.precio) }} Bs.</td>
+            <td>{% if r.imagen %}<img src="{{ url_for('static', filename='uploads/' ~ r.imagen) }}" alt="{{ r.nombre }}" width="100" height="70" style="object-fit:contain">{% else %}Sin imagen{% endif %}</td>
+            <td><a class="btn btn-sm btn-warning" href="{{ url_for('editar', id=r.id) }}">Editar</a>
+                <form class="d-inline" method="post" action="{{ url_for('eliminar', id=r.id) }}" onsubmit="return confirm('¿Eliminar registro?')"><button class="btn btn-sm btn-danger">Eliminar</button></form></td>
+        </tr>
+        {% else %}<tr><td colspan="5">No hay registros.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</main>
+</body>
+</html>

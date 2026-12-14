@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ titulo }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+</head>
+<body class="bg-light">
+<main class="container py-4">
+    <h1 class="mb-3">{{ titulo }}</h1>
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ categoria }}">{{ mensaje }}</div>
+    {% endfor %}
+
+    <p>Un estudiante puede cursar varias materias y una materia puede tener varios estudiantes.</p>
+    <div class="row g-3 mb-4">
+    {% for clave, lista, etiqueta in [('estudiantes', estudiantes, 'Estudiantes'), ('materias', materias, 'Materias')] %}
+        {% set editando = tipo == clave and edicion %}
+        <section class="col-md-6">
+            <div class="card card-body">
+                <h2 class="h5">{{ etiqueta }}</h2>
+                <form class="mb-3" method="post" action="{{ url_for('editar_entidad', tipo=clave, id=edicion.id) if editando else url_for('crear_entidad', tipo=clave) }}">
+                    <label class="form-label" for="{{ clave }}">Nombre</label>
+                    <input class="form-control mb-2" id="{{ clave }}" name="nombre" value="{{ edicion.nombre if editando else '' }}" required>
+                    <button class="btn btn-primary btn-sm">{{ 'Guardar' if editando else 'Registrar' }}</button>
+                    {% if editando %}<a class="btn btn-secondary btn-sm" href="{{ url_for('inicio') }}">Cancelar</a>{% endif %}
+                </form>
+                <table class="table table-sm align-middle">
+                    <thead><tr><th>ID</th><th>Nombre</th><th>Acciones</th></tr></thead>
+                    <tbody>{% for r in lista %}
+                    <tr><td>{{ r.id }}</td><td>{{ r.nombre }}</td><td>
+                        <a class="btn btn-warning btn-sm" href="{{ url_for('editar_entidad', tipo=clave, id=r.id) }}">Editar</a>
+                        <form method="post" class="d-inline" action="{{ url_for('eliminar_entidad', tipo=clave, id=r.id) }}" onsubmit="return confirm('También se eliminarán sus inscripciones. ¿Continuar?')"><button class="btn btn-danger btn-sm">Eliminar</button></form>
+                    </td></tr>{% else %}<tr><td colspan="3">Sin registros.</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </section>
+    {% endfor %}
+    </div>
+    {% set editando = tipo == 'inscripciones' and edicion %}
+    <div class="card card-body mb-3">
+        <h2 class="h5">{{ 'Editar inscripción' if editando else 'Nueva inscripción' }}</h2>
+        <form method="post" action="{{ url_for('editar_inscripcion', id=edicion.id) if editando else url_for('inscribir') }}">
+            <label class="form-label" for="estudiante_id">Estudiante</label>
+            <select class="form-select mb-2" id="estudiante_id" name="estudiante_id" required>
+                <option value="">Seleccionar</option>
+                {% for e in estudiantes %}<option value="{{ e.id }}" {% if editando and edicion.estudiante_id == e.id %}selected{% endif %}>{{ e.nombre }}</option>{% endfor %}
+            </select>
+            <label class="form-label" for="materia_id">Materia</label>
+            <select class="form-select mb-2" id="materia_id" name="materia_id" required>
+                <option value="">Seleccionar</option>
+                {% for m in materias %}<option value="{{ m.id }}" {% if editando and edicion.materia_id == m.id %}selected{% endif %}>{{ m.nombre }}</option>{% endfor %}
+            </select>
+            <label class="form-label" for="gestion">Gestión</label>
+            <input class="form-control mb-2" id="gestion" name="gestion" value="{{ edicion.gestion if editando else '2026-2' }}" required>
+            <button class="btn btn-primary" {% if not estudiantes or not materias %}disabled{% endif %}>{{ 'Guardar' if editando else 'Inscribir' }}</button>
+            {% if editando %}<a class="btn btn-secondary" href="{{ url_for('inicio') }}">Cancelar</a>{% endif %}
+        </form>
+    </div>
+    <div class="table-responsive"><table class="table table-bordered bg-white align-middle">
+        <thead><tr><th>ID</th><th>Estudiante</th><th>Materia</th><th>Gestión</th><th>Acciones</th></tr></thead>
+        <tbody>{% for i in inscripciones %}<tr><td>{{ i.id }}</td><td>{{ i.estudiante }}</td><td>{{ i.materia }}</td><td>{{ i.gestion }}</td><td>
+            <a class="btn btn-sm btn-warning" href="{{ url_for('editar_inscripcion', id=i.id) }}">Editar</a>
+            <form method="post" class="d-inline" action="{{ url_for('eliminar_inscripcion', id=i.id) }}" onsubmit="return confirm('¿Eliminar inscripción?')"><button class="btn btn-sm btn-danger">Eliminar</button></form>
+        </td></tr>{% else %}<tr><td colspan="5">Sin inscripciones.</td></tr>{% endfor %}</tbody>
+    </table></div>
+</main>
+</body>
+</html>

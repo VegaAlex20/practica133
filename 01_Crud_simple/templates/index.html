@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventario de productos</title>
+    <link href="{{ url_for('static', filename='bootstrap.min.css') }}" rel="stylesheet">
+</head>
+<body class="bg-light">
+<main class="container py-4" style="max-width: 1100px;">
+    <h1 class="h3 mb-1">Inventario de productos</h1>
+    <p class="text-secondary mb-4">SUBInventario de productos</p>
+    {% for categoria, mensaje in get_flashed_messages(with_categories=true) %}
+        <div class="alert alert-{{ categoria }}">{{ mensaje }}</div>
+    {% endfor %}
+<section class="card mb-4"><div class="card-body">
+    <h2 class="h5">{{ 'Editar registro' if edicion else 'Nuevo registro' }}</h2>
+    <form method="post" action="{{ url_for('editar', id=edicion.id) if edicion else url_for('crear') }}" class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="nombre">Nombre</label>
+            <input class="form-control" id="nombre" name="nombre" type="text" value="{{ edicion['nombre'] if edicion else '' }}"  required>
+        </div>
+        <div class="col-md-6"><label class="form-label" for="precio">Precio (Bs.)</label>
+            <input class="form-control" id="precio" name="precio" type="number" value="{{ edicion['precio'] if edicion else '' }}" min="0" step="0.01" required>
+        </div>
+        <div class="col-md-6"><label class="form-label" for="stock">Stock</label>
+            <input class="form-control" id="stock" name="stock" type="number" value="{{ edicion['stock'] if edicion else '' }}" min="0" step="1" required>
+        </div>
+        <div class="col-12">
+            <button class="btn btn-primary">{{ 'Guardar cambios' if edicion else 'Registrar' }}</button>
+            {% if edicion %}<a class="btn btn-outline-secondary" href="{{ url_for('inicio') }}">Cancelar</a>{% endif %}
+        </div>
+    </form>
+</div></section>
+<div class="card"><div class="card-body">
+    <h2 class="h5">Registros</h2>
+    <div class="table-responsive"><table class="table table-striped align-middle mb-0">
+        <thead><tr><th>ID</th><th>Nombre</th><th>Precio (Bs.)</th><th>Stock</th><th>Acciones</th></tr></thead>
+        <tbody>
+            {% for registro in registros %}
+            <tr><td>{{ registro.id }}</td><td>{{ registro['nombre'] }}</td><td>{{ registro['precio'] }}</td><td>{{ registro.stock }} {% if registro.stock == 0 %}<span class="badge text-bg-danger">Agotado</span>{% endif %}</td>
+                <td class="text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('editar', id=registro.id) }}">Editar</a>
+                    <form class="d-inline" method="post" action="{{ url_for('eliminar', id=registro.id) }}" onsubmit="return confirm('¿Eliminar este registro?')">
+                        <button class="btn btn-sm btn-outline-danger">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}<tr><td colspan="5" class="text-center text-secondary">No hay registros.</td></tr>{% endfor %}
+        </tbody>
+    </table></div>
+</div></div>
+</main>
+</body>
+</html>
